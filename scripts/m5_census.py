@@ -80,7 +80,7 @@ def write_entries(n, recs, path):
 
 
 def values(stdout):
-    return [int(x.split()[3]) for x in stdout.splitlines() if x.startswith("value")]
+    return native.lane_values(stdout, [p for p, _ in LANES])
 
 
 def stat(stdout, key):

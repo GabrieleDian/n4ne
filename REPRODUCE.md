@@ -23,7 +23,7 @@ on DESY's Maxwell cluster: they write to `$N4NE_RUNS`, and expect the Python env
 | C | the bounds on the number of invariants | `scripts/heslop_tran/support.py`, then `boundary.py`; at ten points `rank10.py` |
 | 7 | the counterexamples to complete monotonicity | `scripts/positivity/counterexample.py`, `growth.py` |
 | 7 | the minima (seeds 101 to 108 for the table) and the figure | `scripts/positivity/minimum.py`, `figure.py` |
-| 7 | the derivatives: their cost, and the comparison with exact ones | `scripts/positivity/gradient_cost.py`; `survey.py`, `products.py` and `prodspur.py` in `scripts/positivity/gradient_stress/` |
+| 7 | the derivatives: their cost, and the comparison with derivatives in rational arithmetic (exact ones, or central differences with a step of 2^-94) | `scripts/positivity/gradient_cost.py`; `survey.py`, `products.py` and `prodspur.py` in `scripts/positivity/gradient_stress/` |
 
 The usage of each script is in its docstring. The names of some scripts (M3, M4, M5) are those of the stages of the project.
 
@@ -36,7 +36,7 @@ section 7 of `docs/REPRODUCE.md` in n4-sym-correlator-13-loops (`f_graph_13.parq
 
     python scripts/export_graphs.py 13 --out $N4NE_RUNS/work/L13 --workers 16
     sbatch jobs/m4_rhs.sh; sbatch jobs/m4_lhs.sh
-    python scripts/m4_n17.py verdict m4_rhs.json m4_lhs.json
+    python scripts/m4_n17.py verdict $N4NE_RUNS/<job of m4_rhs.sh>/m4_rhs.json $N4NE_RUNS/<job of m4_lhs.sh>/m4_lhs.json
 
 `jobs/family_directions.sh` needs moreover `late.bin` and `family.npz` of the thirteen-loop run (sections 3 and 4 of the same document),
 which it looks for in `$N4_L13_RUN` and `$N4_WORK/gr8k`.

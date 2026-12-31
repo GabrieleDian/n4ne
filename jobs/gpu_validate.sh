@@ -1,7 +1,7 @@
 #!/bin/bash
 # The GPU correlator kernel: equality with the CPU kernel (n = 11-13, an n = 17 sample) and M3 reproduced at n = 16.
 #   M3JSON=$N4NE_RUNS/<job>/m3_n16.json sbatch jobs/gpu_validate.sh            (submit from a worktree frozen at a commit)
-#   sbatch --constraint=A100 jobs/gpu_validate.sh   (another card)
+#   M3JSON=$N4NE_RUNS/<job>/m3_n16.json sbatch --constraint=A100 jobs/gpu_validate.sh   (another card)
 #SBATCH --partition=maxgpu
 #SBATCH --nodes=1
 #SBATCH --constraint=H100

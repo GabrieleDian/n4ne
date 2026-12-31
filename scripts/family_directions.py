@@ -186,7 +186,7 @@ def lanes(threads, path):
     o = subprocess.run(cmd, capture_output=True, text=True)
     if o.returncode:
         raise RuntimeError(f"lhsg failed ({o.returncode}): {o.stderr[-3000:]}")
-    vals = [int(x.split()[3]) for x in o.stdout.splitlines() if x.startswith("value")]
+    vals = native.lane_values(o.stdout, [p for p, _ in LANES])
     return vals, [x for x in o.stdout.splitlines() if not x.startswith("value")][-6:], round(time.time() - t, 1)
 
 

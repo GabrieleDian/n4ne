@@ -96,16 +96,22 @@ def main():
         write_graphs(g, a.L + 4, out / "row.bin")
         print("graphs", len(g))
         return 0
-    if list(out.glob("rg*.bin")) or (out / "SOURCE").exists():
-        check_source(out, a.L)
-    else:
-        (out / "SOURCE").write_text(source_sha256(a.L) + "\n")
+    if not list(out.glob("rg*.bin")) and not (out / "SOURCE").exists():
+        tmp = out / f".SOURCE.{os.uname().nodename}.{os.getpid()}"
+        tmp.write_text(source_sha256(a.L) + "\n")
+        try:
+            os.link(tmp, out / "SOURCE")                 # the first of several exporters; the others compare below
+        except FileExistsError:
+            pass
+        tmp.unlink()
+    check_source(out, a.L)
     jobs = [(a.L, rg, str(out)) for rg in range(pf.metadata.num_row_groups)]
     total = 0
     with ProcessPoolExecutor(a.workers) as ex:
         for rg, cnt in ex.map(export_rg, jobs):
             total += max(cnt, 0)
             print(f"rg {rg}: {'skipped (exists)' if cnt < 0 else cnt}", flush=True)
+    check_source(out, a.L)                               # the input did not change meanwhile
     print("graphs written", total)
     return 0
 

@@ -54,7 +54,7 @@ def lanes_run(backend, sp, files, threads):
     o = subprocess.run(cmd, capture_output=True, text=True)
     if o.returncode:
         raise RuntimeError(f"{cmd[0]} failed ({o.returncode}): {o.stderr[-3000:]}")
-    vals = [int(x.split()[3]) for x in o.stdout.splitlines() if x.startswith("value")]
+    vals = native.lane_values(o.stdout, [p for p, _, _ in sp])
     return vals, o.stdout, o.stderr[-20000:], time.time() - t
 
 

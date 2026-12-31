@@ -68,6 +68,14 @@ def run(args, threads=1):
     return value, out.stdout
 
 
+def lane_values(stdout, primes):
+    """the lines `value <lane> <prime> <value>` of a program run at several points at once: one for each lane, in order, with its prime"""
+    rows = [tuple(map(int, line.split()[1:])) for line in stdout.splitlines() if line.startswith("value")]
+    if [r[:2] for r in rows] != list(enumerate(primes)):
+        raise RuntimeError(f"expected one value for each of the primes {list(primes)}, found {rows}")
+    return [v for _, _, v in rows]
+
+
 def rhs(n, p, zpath, threads=1):
     return run(["rhs", n, p, zpath], threads)
 

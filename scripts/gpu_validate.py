@@ -46,7 +46,7 @@ def run(cmd):
     o = subprocess.run([str(c) for c in cmd], capture_output=True, text=True)
     if o.returncode:
         raise RuntimeError(f"{cmd[0]} failed ({o.returncode}): {o.stderr[-2000:]}")
-    vals = [int(x.split()[3]) for x in o.stdout.splitlines() if x.startswith("value")]
+    vals = native.lane_values(o.stdout, [p for p, _ in LANES])
     stats = [x for x in o.stdout.splitlines() if x.startswith(("groups", "device"))]
     return dict(values=vals, stats=stats, wall_s=round(time.time() - t, 2))
 

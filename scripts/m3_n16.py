@@ -35,7 +35,7 @@ def lanes_run(specs, files, threads):
     t = time.time()
     out = subprocess.run([str(native.BINARY), "lhsdl", str(N), "2147483647", *[f"{p}:{z}" for p, s, z in specs],
                           ",".join(map(str, files)), str(threads)], capture_output=True, text=True, check=True).stdout
-    vals = [int(line.split()[3]) for line in out.splitlines() if line.startswith("value")]
+    vals = native.lane_values(out, [p for p, _, _ in specs])
     return vals, out, time.time() - t
 
 
