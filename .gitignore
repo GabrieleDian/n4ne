@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+work/
+scratch/
+*.log
+.ipynb_checkpoints/
+native/n4ne
+native/n4ne_gpu
+native/llmat
+scripts/heslop_tran/*.so
+native/libn4ne.so
+build/
+dist/

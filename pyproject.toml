@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "n4ne"
+version = "0.1.0"
+description = "Exact numerical evaluation of superamplitudes, their products and the four-point correlator of planar N=4 SYM in bosonised space"
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "Gabriele Dian" }]
+dependencies = ["numpy>=1.22"]
+
+[project.optional-dependencies]
+parquet = ["pyarrow"]
+test = ["pytest", "pyarrow", "networkx"]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+packages = ["n4ne"]
+
+[tool.setuptools.package-data]
+n4ne = ["data/*.tsv", "bin/*"]

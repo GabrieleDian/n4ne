@@ -1,0 +1,1 @@
+include native/Makefile native/*.cpp native/*.hpp
