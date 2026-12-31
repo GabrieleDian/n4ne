@@ -15,7 +15,7 @@ def pytest_pyfunc_call(pyfuncitem):
     try:
         return (yield)
     except FileNotFoundError as e:
-        named = [str(e.filename or ""), str(e), *re.findall(r"'([^']*)'", str(e))]       # pyarrow only names it in the message
-        if any(x and os.path.abspath(x) in CANDIDATES for x in named):
+        named = [e.filename] if e.filename else [str(e), *re.findall(r"'([^']*)'", str(e))]   # pyarrow: only in the message
+        if any(os.path.abspath(x) in CANDIDATES for x in named):
             pytest.skip(f"no {e}: see README, Data")
         raise
