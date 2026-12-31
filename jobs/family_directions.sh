@@ -9,7 +9,7 @@
 #SBATCH --job-name=n4ne-famdir
 #SBATCH --output=logs/%x-%j.out
 unset LD_PRELOAD
-RUNS=${N4NE_RUNS:?the directory for the outputs}       # and the Python environment active at submission
+: "${N4NE_RUNS:?the directory for the outputs}"; RUNS=$(realpath -m "$N4NE_RUNS")       # and the Python environment active at submission
 export BOOTSTRAP_RULES_ENGINE=nauty      # production digests (family.npz) are nauty certificates
 cd "$SLURM_SUBMIT_DIR"
 echo "commit $(git rev-parse HEAD) host $(hostname) cpus $SLURM_CPUS_ON_NODE"
@@ -33,5 +33,6 @@ make -C native OUT=$N4NE_BIN_DIR cpu || exit 1
     2> $OUT/extract.time || { echo "extract failed"; tail -20 $OUT/extract.time; exit 5; }
 /usr/bin/time -v python scripts/family_directions.py run --work $OUT/work --threads $SLURM_CPUS_ON_NODE \
     --json $OUT/family_directions.json 2> $OUT/run.time
-echo "rc=$?"
+rc=$?; echo "rc=$rc"
 grep -E 'Elapsed|Maximum resident' $OUT/extract.time $OUT/run.time
+exit $rc

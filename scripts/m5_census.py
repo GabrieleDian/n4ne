@@ -204,6 +204,8 @@ def cmd_run(a):
     shards = sorted((work / "L13").glob("rg*.bin"))
     if len(shards) != 98:
         raise RuntimeError(f"expected 98 shards in {work / 'L13'}, found {len(shards)}")
+    from export_graphs import check_source
+    check_source(work / "L13", 13)
     cdir = Path(a.census_dir or work / "census")
     cdir.mkdir(parents=True, exist_ok=True)
     t = time.time()
@@ -264,6 +266,7 @@ def cmd_analyze(a):
     sums = [0] * 4
     tot_e = tot_cyc = 0
     zero_cyc, zero_all, zero_some = {}, {}, {}
+    zero_lanes = np.zeros(4, dtype=np.int64)         # vanishing values of the entries with a cycle, by lane
     hist = np.zeros(40, dtype=np.int64)              # entries by floor(log2(cycles)) + 1 (bin 0: no cycle)
     cmax, cmin = 0, None
     for rg in range(nrg):
@@ -282,6 +285,7 @@ def cmd_analyze(a):
         cmax = max(cmax, int(cyc.max()))
         cmin = int(cyc.min()) if cmin is None else min(cmin, int(cyc.min()))
         z = val == 0
+        zero_lanes += z[nz].sum(0)
         for d, mask in ((zero_cyc, cyc == 0), (zero_all, nz & z.all(1)), (zero_some, nz & z.any(1))):
             idx = np.nonzero(mask)[0]
             if len(idx):
@@ -301,11 +305,15 @@ def cmd_analyze(a):
         entries_without_cycle=sum(len(v) for v in zero_cyc.values()),
         rows_without_cycle=len({(x["row_group"], x["row"]) for x in zc}),
         entries_without_cycle_list=zc[:2000],
+        zero_values_by_lane=[int(x) for x in zero_lanes],
         entries_with_cycles_zero_all_lanes=sum(len(v) for v in zero_all.values()),
         entries_with_cycles_zero_all_lanes_list=mapped(zero_all, 2000),
         entries_with_cycles_zero_some_lane=sum(len(v) for v in zero_some.values()),
         entries_with_cycles_zero_some_lane_list=mapped(zero_some, 200),
     )
+    for x in res["entries_with_cycles_zero_some_lane_list"]:          # the four values, in the order of LANES
+        val = np.fromfile(cdir / f"rg{x['row_group']:03d}.bin.val", dtype="<u4").reshape(-1, 4)
+        x["values"] = [int(v) for v in val[x["entry"]]]
     fe = entry_index(pf, FISHNET["row_group"], FISHNET["row"], FISHNET["numerator"])
     fc = int(np.fromfile(cdir / f"rg{FISHNET['row_group']:03d}.bin.cyc", dtype="<u4")[fe])
     fv = [int(x) for x in np.fromfile(cdir / f"rg{FISHNET['row_group']:03d}.bin.val", dtype="<u4").reshape(-1, 4)[fe]]
@@ -314,7 +322,7 @@ def cmd_analyze(a):
     res["checks_pass"] = ok
     for k in ("entries", "evaluations", "sums", "sums_equal_m4", "evaluations_equal_m4", "cycles_min", "cycles_max",
               "entries_without_cycle", "rows_without_cycle", "entries_with_cycles_zero_all_lanes",
-              "entries_with_cycles_zero_some_lane", "fishnet", "cycles_log2_histogram"):
+              "entries_with_cycles_zero_some_lane", "zero_values_by_lane", "fishnet", "cycles_log2_histogram"):
         print(k, res[k], flush=True)
     print("M5 CENSUS CHECKS:", "PASS" if ok else "FAIL")
     if a.json:

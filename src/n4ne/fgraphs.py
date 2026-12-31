@@ -78,6 +78,9 @@ def read_fgraphs(path, override=None, zeros=False):
             rows += [(dial, nm, COEFFICIENTS[c]) for nm, c in zip(ns, cs)]
     else:
         rows = [(d, nm or "", Fraction(int(a), int(b))) for d, nm, a, b in zip(t["Dial"], t["Numerator"], t["coeff_num"], t["coeff_den"])]
+    unknown = set(override or {}) - {(dial, nm) for dial, nm, _ in rows}
+    if unknown:
+        raise ValueError(f"override: not in {path}: {sorted(unknown)[:3]}")
     out, edges = [], {}
     for dial, nm, c in rows:
         c = (override or {}).get((dial, nm), c)

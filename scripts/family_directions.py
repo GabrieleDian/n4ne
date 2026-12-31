@@ -1,7 +1,7 @@
 """The 17-point light-like limit of the kernel directions of the two 13-loop free families (correlator paper, sec. 5).
 
-At 13 loops the 13 -> 12 rules leave two families of f-graphs, each a line x = x0 + s v (n4-sym-correlator-13-loops,
-`scientific_log/gpu_rewrite/L13_FREE_FAMILIES.md`); local 14 -> 13 cusp equations fix s. M4 compares the light-like
+At 13 loops the 13 -> 12 rules leave two families of f-graphs, each a line x = x0 + s v (section 5 of that
+paper; docs/REPRODUCE.md, section 4, of n4-sym-correlator-13-loops); local 14 -> 13 cusp equations fix s. M4 compares the light-like
 limit of the completed vector with the amplitude side. A change of a family's s by ds changes M4's LHS by
 ds * S, S = sum_u v_u L_u over ALL members u (including the 30,144 large-family members whose final coefficient is 0,
 which are not in the parquet and so not in M5's census). So M4 tests s iff S != 0. This script computes S per family

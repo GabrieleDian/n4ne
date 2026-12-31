@@ -4,10 +4,11 @@
     python scripts/export_graphs.py 12 --out work/L12_row6 --only-row 6 --coefficient 1
 
 Shards are written as <out>/rg<k>.bin (tmp then rename), so an interrupted export resumes by skipping finished
-shards. --only-row exports a single published row (its nonzero numerators), optionally with every coefficient
+shards. <out>/SOURCE holds the sha256 of the input file: a directory with the shards of another input is refused. --only-row exports a single published row (its nonzero numerators), optionally with every coefficient
 replaced, for the linear decomposition of a coefficient change.
 """
 import argparse
+import hashlib
 import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -39,6 +40,21 @@ def rows_to_graphs(t, rows=None, coefficient=None):
             num = parse_numerator(nm)
             out.append((edges, num, Fraction(coefficient) if coefficient is not None else Fraction(c)))
     return out
+
+
+def source_sha256(L):
+    h = hashlib.sha256()
+    with open(SRC.format(L=L), "rb") as f:
+        for b in iter(lambda: f.read(1 << 24), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def check_source(out, L):
+    """Refuse shards that were not made from the present input file."""
+    f = Path(out) / "SOURCE"
+    if not f.exists() or f.read_text().strip() != source_sha256(L):
+        raise SystemExit(f"{out}: its shards were not exported from {SRC.format(L=L)} as it is now; export to an empty directory")
 
 
 def export_rg(args):
@@ -80,6 +96,10 @@ def main():
         write_graphs(g, a.L + 4, out / "row.bin")
         print("graphs", len(g))
         return 0
+    if list(out.glob("rg*.bin")) or (out / "SOURCE").exists():
+        check_source(out, a.L)
+    else:
+        (out / "SOURCE").write_text(source_sha256(a.L) + "\n")
     jobs = [(a.L, rg, str(out)) for rg in range(pf.metadata.num_row_groups)]
     total = 0
     with ProcessPoolExecutor(a.workers) as ex:

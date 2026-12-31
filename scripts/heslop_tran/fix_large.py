@@ -19,7 +19,7 @@ from twofree import planar, Cut, spinors, OFF
 from cells_k2 import inv2, inv3
 from cyc import orbit_sum, kind
 from n4ne.bcfw import amplitude, originals
-from n4ne.lightlike import hamiltonian_cycles
+from n4ne.lightlike import hamiltonian_cycles, fingerprint
 def setup(m):
     global n,r,reps,left,bx,pn,ROT,PAIRS
     n=m; r=n-4; bx=boxes(n); pn=pents(n); fix_oneloop.n=n; fix_oneloop.r=r
@@ -53,9 +53,11 @@ def masks():
     M=np.zeros((1<<n,1<<n),bool); up={b:[m for m in range(1<<n) if all(m>>a&1 for a in b)] for b in bx}
     for b,c in PAIRS: M[np.ix_(up[b],up[c])]=True
     return M
-def load_terms(p):
+def same_graphs(d,fg):
+    if "graphs" not in d or str(d["graphs"])!=fingerprint(fg): sys.exit(f"terms{n}.npz was made from other f-graphs, or from the same ones in another order: run `terms` again")
+def load_terms(p,fg):
     """TERMS as in twofree.two_point_terms without coefficients, the graph of every term, and the terms of every pair."""
-    d=np.load(f"terms{n}.npz"); E=d["E"]; g=d["g"]; P={q:i for i,q in enumerate(itertools.combinations(range(n+2),2))}; bit=1<<np.arange(n)
+    d=np.load(f"terms{n}.npz"); same_graphs(d,fg); E=d["E"]; g=d["g"]; P={q:i for i,q in enumerate(itertools.combinations(range(n+2),2))}; bit=1<<np.arange(n)
     m0,m1=[((E[:,[P[a,n+f] for a in range(n)]]<0)*bit).sum(1) for f in (0,1)]; key=m0*(1<<n)+m1; o=np.argsort(key,kind="stable"); u,s=np.unique(key[o],return_index=True); s=np.append(s,len(o)); sel={}
     for b,c in PAIRS:
         x,y=sum(1<<a for a in b),sum(1<<a for a in c); h=np.nonzero(((u>>n)&x==x)&(u&y==y))[0]; sel[b,c]=np.sort(np.concatenate([o[s[i]:s[i+1]] for i in h]+[np.zeros(0,int)])).astype(np.int32)
@@ -252,10 +254,10 @@ if __name__=="__main__" and mode=="terms":
     E=np.concatenate(R); P={q:i for i,q in enumerate(itertools.combinations(range(n+2),2))}
     for a in range(n):
         for d in (1,2): E[:,P[tuple(sorted((a,(a+d)%n)))]]+=1
-    assert not any(E[:,P[tuple(sorted((a,(a+1)%n)))]].any() for a in range(n)) and E.min()>=-OFF and E.max()<2*OFF; np.savez(f"terms{n}.npz",E=E,g=np.repeat(np.arange(len(fg)),[len(x) for x in R]))
+    assert not any(E[:,P[tuple(sorted((a,(a+1)%n)))]].any() for a in range(n)) and E.min()>=-OFF and E.max()<2*OFF; np.savez(f"terms{n}.npz",E=E,g=np.repeat(np.arange(len(fg)),[len(x) for x in R]),graphs=fingerprint(fg))
     say(f"n={n}: f-graphs {len(fg)}, pairs {len(PAIRS)}, labelled cycles {tot}, terms with the poles of a pair {len(E)}, graphs without one {sum(len(x)==0 for x in R)}, exponents {E.min()}..{E.max()}")
 if __name__=="__main__" and mode=="check":
-    c,E,P=twofree.two_point_terms(n); d=np.load(f"terms{n}.npz"); fg=load_fgraphs(n-2); OKM=masks(); bit=1<<np.arange(n); m0,m1=[((E[:,[P[a,n+f] for a in range(n)]]<0)*bit).sum(1) for f in (0,1)]
+    c,E,P=twofree.two_point_terms(n); d=np.load(f"terms{n}.npz"); fg=load_fgraphs(n-2); same_graphs(d,fg); OKM=masks(); bit=1<<np.arange(n); m0,m1=[((E[:,[P[a,n+f] for a in range(n)]]<0)*bit).sum(1) for f in (0,1)]
     A=Counter((tuple(e),w) for e,w,o in zip(E.tolist(),c,OKM[m0,m1]) if o); B=Counter((tuple(e),fg[g][2]) for e,g in zip(d["E"].tolist(),d["g"])); print(f"n={n}: terms {sum(B.values())} of {len(E)}, the same as in twofree.py: {A==B}")
 if __name__=="__main__" and mode in ("fit","compare"):
     p,N,procs=map(int,sys.argv[3:6]); P0=fix_oneloop.P0=p; load(p); ZZ=random_points(p,N,77 if mode=="fit" else 78); evaluate_points(N,procs)
@@ -264,7 +266,7 @@ if __name__=="__main__" and mode=="compare":
     with Pool(procs) as po: c=sum(po.imap_unordered(compare,range(N),chunksize=1),Counter())
     print("fixed one-loop amplitudes against products of four trees:"); [print("  ",*q,m) for q,m in sorted(c.items(),key=str)]; say("done")
 if __name__=="__main__" and mode=="fit":
-    fg=load_fgraphs(n-2); CG=[c.numerator*pow(c.denominator,-1,p)%p for _,_,c,*_ in fg]; TERMS,GR,SEL=load_terms(p); say(f"f-graphs {len(fg)}, terms {len(GR)}, crossing pairs {len(PAIRS)}, terms per pair {min(map(len,SEL.values()))} to {max(map(len,SEL.values()))}")
+    fg=load_fgraphs(n-2); CG=[c.numerator*pow(c.denominator,-1,p)%p for _,_,c,*_ in fg]; TERMS,GR,SEL=load_terms(p,fg); say(f"f-graphs {len(fg)}, terms {len(GR)}, crossing pairs {len(PAIRS)}, terms per pair {min(map(len,SEL.values()))} to {max(map(len,SEL.values()))}")
     with Pool(procs) as po: DAT=po.map(sample,range(N),chunksize=1)
     say("evaluated"); fix_oneloop.DAT=DAT; fix_oneloop.EXTRA=extra; GQ={q:next(d[6][q][0] for d in DAT if q in d[6]) for q in PAIRS}
     with Pool(procs) as po: S=po.map(fix_oneloop.one_pair,PAIRS,chunksize=4)

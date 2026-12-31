@@ -2,7 +2,7 @@
 # Do the light-like relations hold before the limit in four dimensions (scripts/ll_independent_4d.py: k-gon partial
 # limits on the light-like kernel, native/llmat evalp; the brute force over n! labellings, native/llmat evalsym)?
 # Submit from a worktree frozen at a commit:
-#   sbatch --export=ALL,L=9,RANKWORK=$RUNS/25433555/work/L9 jobs/ll_independent_4d.sh
+#   sbatch --export=ALL,L=9,RANKWORK=$N4NE_RUNS/<job of ll_rank.sh>/work/L9 jobs/ll_independent_4d.sh
 # (comma-separated values such as KS=9,8 or PARTS=B,D go through the environment: KS=9,8 sbatch --export=ALL,...)
 #SBATCH --partition=maxcpu
 #SBATCH --nodes=1
@@ -11,7 +11,7 @@
 #SBATCH --job-name=n4ne-llind
 #SBATCH --output=logs/%x-%j.out
 unset LD_PRELOAD
-RUNS=${N4NE_RUNS:?the directory for the outputs}       # and the Python environment active at submission
+: "${N4NE_RUNS:?the directory for the outputs}"; RUNS=$(realpath -m "$N4NE_RUNS")       # and the Python environment active at submission
 cd "$SLURM_SUBMIT_DIR"
 : "${L:?set L}" "${RANKWORK:?set RANKWORK}"
 echo "commit $(git rev-parse HEAD) dirty $(git status --porcelain -- native scripts src | wc -l) host $(hostname) cpus $SLURM_CPUS_ON_NODE L $L"

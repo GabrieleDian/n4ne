@@ -69,6 +69,8 @@ def main():
     print(pub_log, flush=True)
     l6, l6_log, _ = lanes_run(specs, [work / "L12_row6" / "row.bin"], a.threads)
     print(l6_log, flush=True)
+    if not len(rhs) == len(pub) == len(l6) == len(LANES) == 4:
+        raise RuntimeError(f"four values expected from each program, found {len(rhs)}, {len(pub)}, {len(l6)}")
     lanes = []
     for (p, seed, zp), r, lp, x6 in zip(specs, rhs, pub, l6):
         d = CORRECTED - PUBLISHED

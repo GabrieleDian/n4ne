@@ -82,7 +82,7 @@ def graph_values(x2, N, graphs, p, k=0, threads=1):
 
 
 def _combine(m, graphs, p):
-    c = [g[2].numerator * pow(g[2].denominator, -1, p) % p for g in graphs]
+    c = [residue(g[2], p) for g in graphs]
     out = [sum(int(x) * y for x, y in zip(row, c)) % p for row in np.atleast_2d(m)]
     return out if m.ndim == 2 else out[0]
 

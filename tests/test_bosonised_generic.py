@@ -46,7 +46,7 @@ def ours(n, k, Z, Y, F, product=False):
     return bz.stacked_value(terms, w), terms, w
 
 
-CASES = ([(f"NMHVR{n}", n, 1, False) for n in (5, 6, 7, 8)] + [(f"NMHVmaximal{n}", n, n - 4, False) for n in (5, 6, 7, 8)]
+CASES = ([(f"NMHVR{n}", n, 1, False) for n in range(5, 11)] + [(f"NMHVmaximal{n}", n, n - 4, False) for n in range(5, 11)]
          + [("N2MHV7BCFW", 7, 2, False)] + [(f"NMHVSQ{n}", n, 2, True) for n in (6, 7, 8)])
 
 

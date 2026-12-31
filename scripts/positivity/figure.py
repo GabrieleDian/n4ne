@@ -1,5 +1,5 @@
-"""paper/fig_positivity.tex (tikz): (a) Omega = A_{7,2} on the segment of the text, with the chord of log Omega; (b) descents to the
-minimum. python figure.py runs.json, the output of `minimum.py 7 2 0 31 1 runs.json`."""
+"""The figure of section 7 (tikz): (a) Omega = A_{7,2} on the segment of the text, with the chord of log Omega; (b) descents to the
+minimum. python figure.py runs.json [fig_positivity.tex], with runs.json the output of `minimum.py 7 2 0 31 1 runs.json`."""
 import json, math, sys
 from fractions import Fraction as F
 from n4ne import over_Q, tree
@@ -23,4 +23,4 @@ for q in (-10, -5, 0): out.append(r"\draw (0,%.2f) -- ++(-0.08,0) node[left] {$1
 print("descents:", [len(p) for p in run["paths"]], "minima", run["F"])
 for p in run["paths"]: out.append(r"\draw plot[mark=*,mark size=0.7pt] coordinates {%s};" % pt([(x(i), y(a[0] - m)) for i, a in enumerate(p) if a[0] - m > 1e-10]))
 out += [r"\end{scope}", r"\end{tikzpicture}"]
-open("paper/fig_positivity.tex", "w").write("\n".join(out) + "\n")
+open(sys.argv[2] if len(sys.argv) > 2 else "fig_positivity.tex", "w").write("\n".join(out) + "\n")

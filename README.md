@@ -38,8 +38,9 @@ coordinates.
 The f-graphs up to eight loops are in the package. The calculations at higher loops read the files `f_graph_<L>.parquet` of all the
 candidate f-graphs, those with vanishing coefficient included, from the directory `N4_FGRAPHS` (default `data/f_graphs`). They are the
 data of arXiv:2503.15593, which `scripts/fetch_published.sh` of
-[n4-sym-correlator-13-loops](https://github.com/GabrieleDian/n4-sym-correlator-13-loops) downloads and converts. The tests that need
-them are skipped if they are missing. The nonzero coefficients up to thirteen loops are released as the dataset
+[n4-sym-correlator-13-loops](https://github.com/GabrieleDian/n4-sym-correlator-13-loops) downloads and converts, for one to
+twelve loops. The tests that need them are skipped if they are missing. The file of thirteen loops in this format is described in
+`REPRODUCE.md`. The nonzero coefficients up to thirteen loops are released as the dataset
 [Gabriele-dian/n4-sym-correlator-13-loops](https://huggingface.co/datasets/Gabriele-dian/n4-sym-correlator-13-loops), which
 `read_fgraphs` reads directly.
 

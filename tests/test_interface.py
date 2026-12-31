@@ -1,4 +1,5 @@
 """The public interface: input types, rational values, the shipped f-graph data, the tour."""
+import os
 import random
 import subprocess
 import sys
@@ -67,18 +68,15 @@ def test_input_types():
 
 
 def test_shipped_data():
-    """The number of f-graphs with nonzero coefficient (arXiv:1609.00007), and the values of the research repository's files."""
+    """The number of f-graphs with nonzero coefficient (arXiv:1609.00007), and the values of the published files."""
     assert [len(n4ne.published_fgraphs(L)) for L in range(1, 9)] == [1, 1, 1, 3, 7, 26, 127, 1060]
     assert [(g[2], automorphisms(6, g[0], g[1])) for g in n4ne.published_fgraphs(2)] == [(1, 48)]
-    from n4ne.lightlike import load_fgraphs
+    data = Path(os.environ.get("N4_FGRAPHS", ROOT / "data" / "f_graphs"))
     for L in (4, 5, 6):
         N = 4 + L
         r = random.Random(L)
         x2 = {(i, j): r.randrange(1, P) for i in range(N) for j in range(i + 1, N)}
-        try:
-            other = load_fgraphs(L)
-        except FileNotFoundError:
-            pytest.skip("the research data are not available")
+        other = n4ne.read_fgraphs(data / f"f_graph_{L}.parquet")              # skipped without the data (conftest.py)
         assert n4ne.fgraph_sum(x2, N, n4ne.published_fgraphs(L), P) == n4ne.fgraph_sum(x2, N, other, P) != 0
 
 

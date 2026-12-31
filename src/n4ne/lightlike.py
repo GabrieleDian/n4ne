@@ -12,7 +12,9 @@ factor cancels. So the limit is a sum over the Hamiltonian n-cycles of each f-gr
 graphs: two cycle traversals that differ by an automorphism give the same labelled graph and are counted once, which
 is the division by |Aut|.
 """
+import hashlib
 import os
+from pathlib import Path
 
 from .fgraphs import DATA, read_fgraphs
 
@@ -105,13 +107,24 @@ def term_value(expo, X, n, field):
 
 
 def load_fgraphs(loop, path_fmt=None, override=None):
-    """The nonzero f-graphs of a loop order, as n4ne.fgraphs.read_fgraphs. path_fmt: the files, with {L} for the loop order (default: the
-    directory N4_FGRAPHS, by default data/f_graphs; up to eight loops, the files shipped with the package if there is none)."""
-    path_fmt = path_fmt or os.path.join(os.environ.get("N4_FGRAPHS", os.path.join("data", "f_graphs")), "f_graph_{L}.parquet")
-    path = path_fmt.format(L=loop)
-    if not os.path.exists(path) and loop <= 8:
-        path = DATA / f"f_graph_{loop}.tsv"
-    return read_fgraphs(path, override)
+    """The nonzero f-graphs of a loop order, as n4ne.fgraphs.read_fgraphs, from fgraphs_path(loop, path_fmt). The order of the graphs is
+    that of the file, and it is not the same in the files of the package and in the published ones: use fingerprint() for saved indices."""
+    return read_fgraphs(fgraphs_path(loop, path_fmt), override)
+
+
+def fgraphs_path(loop, path_fmt=None):
+    """The file of a loop order: path_fmt with {L} replaced; without it, f_graph_<L>.parquet in the directory N4_FGRAPHS if that is set;
+    otherwise in data/f_graphs if it is there, and up to eight loops the file shipped with the package if it is not."""
+    if path_fmt or "N4_FGRAPHS" in os.environ:
+        return Path((path_fmt or os.path.join(os.environ["N4_FGRAPHS"], "f_graph_{L}.parquet")).format(L=loop))
+    path = Path("data") / "f_graphs" / f"f_graph_{loop}.parquet"
+    return DATA / f"f_graph_{loop}.tsv" if loop <= 8 and not path.exists() else path
+
+
+def fingerprint(fgraphs):
+    """sha256 of a list of f-graphs with their coefficients, in order."""
+    rows = [(sorted(map(tuple, e)), sorted(num.items()), str(c)) for e, num, c, *_ in fgraphs]
+    return hashlib.sha256(repr(rows).encode()).hexdigest()
 
 
 def duality_lhs(zs, field, fgraphs, X=None, stats=None):

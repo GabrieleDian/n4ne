@@ -82,10 +82,12 @@ def main():
         shards = sorted((work / "L13").glob("rg*.bin"))
         if len(shards) != 98:
             raise RuntimeError(f"expected 98 shards in {work / 'L13'}, found {len(shards)}")
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from export_graphs import check_source
+        check_source(work / "L13", 13)
         ctrl = work / "L13_control" / "row.bin"
-        if not ctrl.exists():
-            subprocess.run([sys.executable, str(ROOT / "scripts/export_graphs.py"), "13", "--out", str(ctrl.parent),
-                            "--only-row", str(CONTROL_ROW), "--coefficient", "1"], check=True)
+        subprocess.run([sys.executable, str(ROOT / "scripts/export_graphs.py"), "13", "--out", str(ctrl.parent),
+                        "--only-row", str(CONTROL_ROW), "--coefficient", "1"], check=True)
         cv, clog, _, _ = lanes_run(a.backend, sp, [ctrl], a.threads)
         print(clog, flush=True)
         v, log, err, wall = lanes_run(a.backend, sp, shards, a.threads)

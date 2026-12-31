@@ -3,10 +3,11 @@
     python scripts/native_ladder.py 14 --points 2305843009213693951:1,2147483647:2 --threads 32 --json out.json
 
 The f-graphs of loop n-4 are read from data/f_graphs (published loops <= 12; loop 13 is this
-programme's own file) and cached as work/graphs_L<loop>.bin. The twistor points are n4ne.field.random_twistors(n,
+programme's own file) and cached as work/graphs_L<loop>_<sha256 of the file>.bin. The twistor points are n4ne.field.random_twistors(n,
 GF(p), seed), the same as the Python prototype's.
 """
 import argparse
+import hashlib
 import json
 import platform
 import re
@@ -19,7 +20,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from n4ne import native  # noqa: E402
 from n4ne.field import GF, random_twistors  # noqa: E402
-from n4ne.lightlike import load_fgraphs  # noqa: E402
+from n4ne.lightlike import fgraphs_path, load_fgraphs  # noqa: E402
 
 
 def stats(out):
@@ -29,6 +30,14 @@ def stats(out):
         if m:
             d[key] = float(m.group(1))
     return d
+
+
+def file_sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 24), b""):
+            h.update(b)
+    return h.hexdigest()
 
 
 def main():
@@ -42,7 +51,7 @@ def main():
     n = a.n
     work = ROOT / "work"
     work.mkdir(exist_ok=True)
-    gpath = work / f"graphs_L{n - 4}.bin"
+    gpath = None if a.side == "rhs" else work / f"graphs_L{n - 4}_{file_sha256(fgraphs_path(n - 4))[:16]}.bin"
     t_load = 0.0
     if a.side != "rhs" and not gpath.exists():
         t = time.time()

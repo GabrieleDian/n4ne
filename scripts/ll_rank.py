@@ -13,10 +13,11 @@ twistors mod p, P = K + margin of them.
 Checks in every run:
 - the published vector, the number of candidates, and the light-like statistics (cycles, distinct terms) of each graph;
 - a NEGATIVE control: the matrix with one nonzero column duplicated must have nullity + 1 (the rank test sees a
-  dependence), and with one column replaced by a random one must keep its rank or raise it;
+  dependence);
 - with --rhs (n <= 10, Python RHS) or --rhs-native (the compiled on-shell kernel, one process per point): the RHS
   column is in the span, and the solution equals the published vector when the rank is full. NEGATIVE control: the
   RHS with one value shifted by one is not in the span.
+The exit status is 1 if one of them fails.
 """
 import argparse
 import json
@@ -223,7 +224,11 @@ def main():
               flush=True)
     if a.json:
         Path(a.json).write_text(json.dumps(rec, indent=1) + "\n")
+    ok = all(x.get("control_duplicate_column", {}).get("detected", True) and x.get("rhs_in_span", True)
+             and x.get("control_shifted_rhs_rejected", True) and x.get("solution_equals_published", True) for x in rec["lanes"])
+    print("CHECKS:", "PASS" if ok else "FAIL")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
