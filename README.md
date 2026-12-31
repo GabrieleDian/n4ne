@@ -1,8 +1,8 @@
 # n4ne: exact numerical evaluation in planar N = 4 SYM
 
 A library for the numerical evaluation of superamplitudes and of the four-point correlator of planar N = 4 super Yang-Mills in
-bosonised space, in exact arithmetic. It accompanies the paper *Exact numerical evaluation of bosonised superamplitudes and
-correlators in planar N=4 SYM* (G. Dian).
+bosonised space, in exact arithmetic. It accompanies the paper *Fast numerical evaluation of bosonised superamplitudes and
+their products from on-shell diagrams* (G. Dian).
 
     pip install .            # Python >= 3.9, numpy and a C++ compiler with OpenMP
     python examples/tour.py
