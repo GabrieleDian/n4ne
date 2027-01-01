@@ -2,7 +2,7 @@
 
 A library for the numerical evaluation of superamplitudes and of the four-point correlator of planar N = 4 super Yang-Mills in
 bosonised space, in exact arithmetic. It accompanies the paper *Fast numerical evaluation of bosonised superamplitudes and
-their products from on-shell diagrams* (G. Dian).
+their products from on-shell diagrams* (G. Dian, [arXiv:2612.50415](https://arxiv.org/abs/2612.50415)).
 
     pip install .            # Python >= 3.9, numpy and a C++ compiler with OpenMP
     python examples/tour.py
